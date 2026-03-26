@@ -1,33 +1,71 @@
 import dash
+import dash_bootstrap_components as dbc
 from dash import html, dcc
 import pandas as pd
+import plotly.express as px
 
-dash.register_page(__name__, path="/", name="Page 1")
+dash.register_page(__name__, path="/", name="Comparaison régions", order=0)
 
 df = pd.read_csv("datas/avocado.csv")
 
-regions = ["MidSouth", "Northeast", "SouthCentral", "Southeast", "TotalUS", "West"]
+REGIONS_PRINCIPALES = ["MidSouth", "Northeast", "SouthCentral", "Southeast", "TotalUS", "West"]
 
-layout = html.Div([
-    html.H2("Comparaison des ventes d'avocats"),
+all_regions = sorted(df["region"].unique())
 
-    html.Div([
-        # Graphique 1
-        html.Div([
-            dcc.Graph(id="graph-total")
-        ], style={"width": "50%", "display": "inline-block"}),
+df_main = df[df["region"].isin(REGIONS_PRINCIPALES)].copy()
+df_main = df_main.sort_values("Date")
 
-        # Graphique 2 + filtres
-        html.Div([
-            html.Div("Choisir une région :", style={"fontWeight": "bold"}),
+fig_main = px.line(
+    df_main,
+    x="Date",
+    y="Total Volume",
+    color="region",
+    title="Quantités vendues - Régions principales",
+    labels={"Total Volume": "Volume total", "Date": "Date", "region": "Région"},
+    color_discrete_sequence=px.colors.qualitative.Set2
+)
 
-            dcc.Dropdown(
-                id="region-dropdown",
-                options=[{"label": r, "value": r} for r in df["region"].unique()],
-                value="TotalUS"
-            ),
 
-            dcc.Graph(id="graph-region")
-        ], style={"width": "50%", "display": "inline-block"})
-    ])
-])
+# ─── LAYOUT ───────────────────────────────────────────────────────────────────
+
+layout = dbc.Container([
+
+    dbc.Card([
+        dbc.CardHeader(
+            html.H5("Quantités vendues (Total Volume)", className="mb-0")
+        ),
+        dbc.CardBody([
+            dbc.Row([
+
+                dbc.Col([
+                    dcc.Graph(
+                        id="graph-regions-principales",
+                        figure=fig_main,
+                        style={"height": "450px"}
+                    )
+                ], md=6),
+
+                dbc.Col([
+                    dbc.Badge(
+                        "Sélectionnez une région :",
+                        color="primary",
+                        className="mb-2 w-100 text-center p-2"
+                    ),
+                    dcc.Dropdown(
+                        id="select-region-page1",
+                        options=[{"label": r, "value": r} for r in all_regions],
+                        value=all_regions[0],
+                        clearable=False,
+                        className="mb-3"
+                    ),
+                    dcc.Graph(
+                        id="graph-region-selectionnee",
+                        style={"height": "350px"}
+                    )
+                ], md=6)
+
+            ])
+        ])
+    ], className="mb-4")
+
+], fluid=True)
