@@ -1,8 +1,3 @@
-"""
-Page 2 - Affichage des données dans un tableau
-Layout de la page 2 (Commit 3)
-"""
-
 import dash
 import dash_bootstrap_components as dbc
 from dash import html, dcc, dash_table
@@ -10,32 +5,25 @@ import pandas as pd
 
 dash.register_page(__name__, path="/donnees", name="Affichage des données", order=1)
 
-# Chargement des données
 df = pd.read_csv("datas/avocado.csv")
 
-# Colonnes à exclure
 COLONNES_EXCLUES = ["Unnamed: 0", "4046", "4225", "4770", "Small Bags", "Large Bags", "XLarge Bags"]
 
-# Colonnes à afficher
 COLONNES_AFFICHEES = [col for col in df.columns if col not in COLONNES_EXCLUES]
 
-# Régions et types sans doublon
 all_regions = sorted(df["region"].unique())
 all_types = sorted(df["type"].unique())
 
-# Options radio pour le type
 radio_options = [{"label": " Tous", "value": "Tous"}] + [
     {"label": f" {t}", "value": t} for t in all_types
 ]
 
 
-# ─── LAYOUT ───────────────────────────────────────────────────────────────────
 
 layout = dbc.Container([
 
     dbc.Row([
 
-        # Menu déroulant région
         dbc.Col([
             html.Div("Sélectionner une région :", className="select-label"),
             dcc.Dropdown(
@@ -47,7 +35,6 @@ layout = dbc.Container([
             )
         ], md=5, xs=12, className="mb-3"),
 
-        # Radio type d'avocat
         dbc.Col([
             html.Div("Sélectionner un type :", className="select-label"),
             dbc.RadioItems(
@@ -59,7 +46,6 @@ layout = dbc.Container([
             )
         ], md=5, xs=12, className="mb-3"),
 
-        # Badge nombre de lignes
         dbc.Col([
             html.Div(className="d-flex align-items-end h-100 justify-content-end pb-1", children=[
                 dbc.Badge(
@@ -73,7 +59,6 @@ layout = dbc.Container([
 
     ], className="align-items-end mb-3 p-3 row-filtres rounded"),
 
-    # Tableau de données
     dbc.Row([
         dbc.Col([
             dash_table.DataTable(

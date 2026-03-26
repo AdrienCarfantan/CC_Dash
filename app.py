@@ -1,23 +1,10 @@
-"""
-Application Dash principale - Avocado Dashboard
-Point d'entrée de l'application multipages (Commit 6)
-
-Installation :
-    uv pip install dash dash-bootstrap-components pandas plotly
-
-Lancement :
-    python app.py
-"""
-
 import dash
 import dash_bootstrap_components as dbc
 from dash import html
 
-# Import des callbacks de chaque page
-# (nécessaire pour que les callbacks soient enregistrés au démarrage)
-import pages.page1_cb  # noqa: F401
+import pages.page1_cb
+import pages.page2_cb
 
-# Initialisation de l'application avec le thème Bootstrap
 app = dash.Dash(
     __name__,
     use_pages=True,
@@ -28,11 +15,9 @@ app = dash.Dash(
 
 server = app.server
 
-# ─── BARRE DE NAVIGATION ──────────────────────────────────────────────────────
 
 navbar = dbc.Navbar(
     dbc.Container([
-        # Brand / logo
         dbc.NavbarBrand(
             "Application des M1 MECEN",
             style={"fontWeight": "700", "fontSize": "1.1rem", "letterSpacing": "0.03em"}
@@ -57,8 +42,6 @@ navbar = dbc.Navbar(
     className="mb-4 shadow-sm"
 )
 
-
-# ─── LAYOUT PRINCIPAL ─────────────────────────────────────────────────────────
 
 app.layout = html.Div([
     navbar,
